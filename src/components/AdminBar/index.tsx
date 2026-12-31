@@ -43,7 +43,8 @@ export const AdminBar: React.FC<{
   const router = useRouter()
 
   const onAuthChange = React.useCallback((user: PayloadMeUser) => {
-    setShow(Boolean(user?.id))
+    // Only CMS admins get the admin bar; regular chat users never see it
+    setShow(Boolean(user?.id) && (user as PayloadMeUser & { role?: string })?.role === 'admin')
   }, [])
 
   return (

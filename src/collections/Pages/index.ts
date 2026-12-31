@@ -1,12 +1,23 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../access/authenticated'
+import { isAdmin } from '../../access/isAdmin'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { RagHero } from '../../blocks/RagHero/config'
+import { MetricsBar } from '../../blocks/MetricsBar/config'
+import { TeamSection } from '../../blocks/TeamSection/config'
+import { ProblemSolution } from '../../blocks/ProblemSolution/config'
+import { PipelinePhases } from '../../blocks/PipelinePhases/config'
+import { TechStack } from '../../blocks/TechStack/config'
+import { PageHeader } from '../../blocks/PageHeader/config'
+import { DocSection } from '../../blocks/DocSection/config'
+import { DataTable } from '../../blocks/DataTable/config'
+import { Figure } from '../../blocks/Figure/config'
+import { CtaBanner } from '../../blocks/CtaBanner/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -24,10 +35,10 @@ import {
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: isAdmin,
+    delete: isAdmin,
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: isAdmin,
   },
   // This config controls what's populated by default when a page is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
@@ -72,7 +83,24 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
+              blocks: [
+                RagHero,
+                MetricsBar,
+                TeamSection,
+                ProblemSolution,
+                PipelinePhases,
+                TechStack,
+                PageHeader,
+                DocSection,
+                DataTable,
+                Figure,
+                CtaBanner,
+                CallToAction,
+                Content,
+                MediaBlock,
+                Archive,
+                FormBlock,
+              ],
               required: true,
               admin: {
                 initCollapsed: true,

@@ -72,6 +72,8 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    'pdf-documents': PdfDocument;
+    conversations: Conversation;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +96,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'pdf-documents': PdfDocumentsSelect<false> | PdfDocumentsSelect<true>;
+    conversations: ConversationsSelect<false> | ConversationsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -106,16 +110,20 @@ export interface Config {
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
   globals: {
     header: Header;
     footer: Footer;
+    'website-settings': WebsiteSetting;
+    'ai-settings': AiSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'website-settings': WebsiteSettingsSelect<false> | WebsiteSettingsSelect<true>;
+    'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -156,7 +164,7 @@ export interface UserAuthOperations {
  * via the `definition` "pages".
  */
 export interface Page {
-  id: string;
+  id: number;
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
@@ -183,11 +191,11 @@ export interface Page {
             reference?:
               | ({
                   relationTo: 'pages';
-                  value: string | Page;
+                  value: number | Page;
                 } | null)
               | ({
                   relationTo: 'posts';
-                  value: string | Post;
+                  value: number | Post;
                 } | null);
             url?: string | null;
             label: string;
@@ -199,15 +207,32 @@ export interface Page {
           id?: string | null;
         }[]
       | null;
-    media?: (string | null) | Media;
+    media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | RagHeroBlock
+    | MetricsBarBlock
+    | TeamSectionBlock
+    | ProblemSolutionBlock
+    | PipelinePhasesBlock
+    | TechStackBlock
+    | PageHeaderBlock
+    | DocSectionBlock
+    | DataTableBlock
+    | FigureBlock
+    | CtaBannerBlock
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
-    image?: (string | null) | Media;
+    image?: (number | null) | Media;
     description?: string | null;
   };
   publishedAt?: string | null;
@@ -225,9 +250,9 @@ export interface Page {
  * via the `definition` "posts".
  */
 export interface Post {
-  id: string;
+  id: number;
   title: string;
-  heroImage?: (string | null) | Media;
+  heroImage?: (number | null) | Media;
   content: {
     root: {
       type: string;
@@ -243,18 +268,18 @@ export interface Post {
     };
     [k: string]: unknown;
   };
-  relatedPosts?: (string | Post)[] | null;
-  categories?: (string | Category)[] | null;
+  relatedPosts?: (number | Post)[] | null;
+  categories?: (number | Category)[] | null;
   meta?: {
     title?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
-    image?: (string | null) | Media;
+    image?: (number | null) | Media;
     description?: string | null;
   };
   publishedAt?: string | null;
-  authors?: (string | User)[] | null;
+  authors?: (number | User)[] | null;
   populatedAuthors?:
     | {
         id?: string | null;
@@ -275,7 +300,7 @@ export interface Post {
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
+  id: number;
   alt?: string | null;
   caption?: {
     root: {
@@ -292,7 +317,7 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
-  folder?: (string | null) | FolderInterface;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -368,18 +393,18 @@ export interface Media {
  * via the `definition` "payload-folders".
  */
 export interface FolderInterface {
-  id: string;
+  id: number;
   name: string;
-  folder?: (string | null) | FolderInterface;
+  folder?: (number | null) | FolderInterface;
   documentsAndFolders?: {
     docs?: (
       | {
           relationTo?: 'payload-folders';
-          value: string | FolderInterface;
+          value: number | FolderInterface;
         }
       | {
           relationTo?: 'media';
-          value: string | Media;
+          value: number | Media;
         }
     )[];
     hasNextPage?: boolean;
@@ -394,17 +419,17 @@ export interface FolderInterface {
  * via the `definition` "categories".
  */
 export interface Category {
-  id: string;
+  id: number;
   title: string;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
-  parent?: (string | null) | Category;
+  parent?: (number | null) | Category;
   breadcrumbs?:
     | {
-        doc?: (string | null) | Category;
+        doc?: (number | null) | Category;
         url?: string | null;
         label?: string | null;
         id?: string | null;
@@ -418,8 +443,9 @@ export interface Category {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
-  name?: string | null;
+  id: number;
+  name: string;
+  role?: ('admin' | 'user') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -439,6 +465,383 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RagHeroBlock".
+ */
+export interface RagHeroBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  badge?: string | null;
+  titleBefore?: string | null;
+  titleHighlight?: string | null;
+  titleAfter?: string | null;
+  description?: string | null;
+  primaryCta?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  secondaryCta?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  preview?: {
+    show?: boolean | null;
+    fileLabel?: string | null;
+    statusLabel?: string | null;
+    question?: string | null;
+    /**
+     * Supports **bold**
+     */
+    answer?: string | null;
+    sources?:
+      | {
+          label: string;
+          color?: ('indigo' | 'teal') | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ragHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MetricsBarBlock".
+ */
+export interface MetricsBarBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  items?:
+    | {
+        value: string;
+        label: string;
+        color?: ('indigo' | 'emerald' | 'sky' | 'amber' | 'rose' | 'teal') | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'metricsBar';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamSectionBlock".
+ */
+export interface TeamSectionBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  background?: ('white' | 'slate') | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subheading?: string | null;
+  members?:
+    | {
+        initials: string;
+        name: string;
+        badge?: string | null;
+        variant?: ('indigo' | 'teal' | 'supervisor') | null;
+        /**
+         * Label / value rows, e.g. Student ID → 25320
+         */
+        details?:
+          | {
+              label: string;
+              value: string;
+              fullWidth?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'teamSection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProblemSolutionBlock".
+ */
+export interface ProblemSolutionBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  problem?: {
+    title?: string | null;
+    /**
+     * Supports **bold**
+     */
+    intro?: string | null;
+    bullets?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  solution?: {
+    title?: string | null;
+    /**
+     * Supports **bold**
+     */
+    intro?: string | null;
+    bullets?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'problemSolution';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PipelinePhasesBlock".
+ */
+export interface PipelinePhasesBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  description?: string | null;
+  phases?:
+    | {
+        label?: string | null;
+        title: string;
+        tag?: string | null;
+        color?: ('amber' | 'indigo' | 'teal') | null;
+        steps?:
+          | {
+              title: string;
+              /**
+               * Supports `code`
+               */
+              description?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pipelinePhases';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TechStackBlock".
+ */
+export interface TechStackBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  items?:
+    | {
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  providers?: {
+    show?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    items?:
+      | {
+          name: string;
+          badge?: string | null;
+          variant?: ('default' | 'highlight' | 'amber') | null;
+          description?: string | null;
+          tradeoff?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'techStack';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeaderBlock".
+ */
+export interface PageHeaderBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  badge?: string | null;
+  eyebrow?: string | null;
+  title: string;
+  description?: string | null;
+  /**
+   * Key/value facts shown as cards (e.g. Supervisor, Session)
+   */
+  facts?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Quick-jump chips (table of contents)
+   */
+  links?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageHeader';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocSectionBlock".
+ */
+export interface DocSectionBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  background?: ('white' | 'slate') | null;
+  /**
+   * e.g. 1.2
+   */
+  number?: string | null;
+  eyebrow?: string | null;
+  heading: string;
+  /**
+   * Supports **bold**, *italic*, `code` and [links](/url). Blank line = new paragraph, "- " = bullet, "1. " = numbered list, "### " = sub-heading.
+   */
+  body?: string | null;
+  columns?: ('1' | '2' | '3') | null;
+  cards?:
+    | {
+        /**
+         * e.g. FR1
+         */
+        label?: string | null;
+        title?: string | null;
+        /**
+         * Supports **bold**, *italic*, `code` and [links](/url). Blank line = new paragraph, "- " = bullet, "1. " = numbered list, "### " = sub-heading.
+         */
+        body?: string | null;
+        tone?: ('default' | 'indigo' | 'emerald' | 'amber' | 'rose' | 'teal') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Supports **bold**, *italic*, `code` and [links](/url). Blank line = new paragraph, "- " = bullet, "1. " = numbered list, "### " = sub-heading.
+   */
+  footnote?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'docSection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DataTableBlock".
+ */
+export interface DataTableBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  background?: ('white' | 'slate') | null;
+  /**
+   * e.g. Table 1. Recommended technology stack
+   */
+  caption?: string | null;
+  intro?: string | null;
+  columns: {
+    label: string;
+    id?: string | null;
+  }[];
+  rows?:
+    | {
+        cells?:
+          | {
+              value?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Bold row (e.g. Total)
+         */
+        highlight?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'dataTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FigureBlock".
+ */
+export interface FigureBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  background?: ('white' | 'slate') | null;
+  /**
+   * Built-in diagram. Choose "Image" to upload your own figure.
+   */
+  diagram?: ('none' | 'flowchart' | 'architecture' | 'layered' | 'gantt') | null;
+  image?: (number | null) | Media;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'figure';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerBlock".
+ */
+export interface CtaBannerBlock {
+  /**
+   * Optional section id used for in-page links, e.g. "team" for /#team
+   */
+  anchor?: string | null;
+  heading: string;
+  description?: string | null;
+  buttons?:
+    | {
+        label: string;
+        url: string;
+        style?: ('primary' | 'secondary') | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ctaBanner';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -468,11 +871,11 @@ export interface CallToActionBlock {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -518,11 +921,11 @@ export interface ContentBlock {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -543,7 +946,7 @@ export interface ContentBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
-  media: string | Media;
+  media: number | Media;
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -570,12 +973,12 @@ export interface ArchiveBlock {
   } | null;
   populateBy?: ('collection' | 'selection') | null;
   relationTo?: 'posts' | null;
-  categories?: (string | Category)[] | null;
+  categories?: (number | Category)[] | null;
   limit?: number | null;
   selectedDocs?:
     | {
         relationTo: 'posts';
-        value: string | Post;
+        value: number | Post;
       }[]
     | null;
   id?: string | null;
@@ -587,7 +990,7 @@ export interface ArchiveBlock {
  * via the `definition` "FormBlock".
  */
 export interface FormBlock {
-  form: string | Form;
+  form: number | Form;
   enableIntro?: boolean | null;
   introContent?: {
     root: {
@@ -613,7 +1016,7 @@ export interface FormBlock {
  * via the `definition` "forms".
  */
 export interface Form {
-  id: string;
+  id: number;
   title: string;
   fields?:
     | (
@@ -775,10 +1178,77 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pdf-documents".
+ */
+export interface PdfDocument {
+  id: number;
+  owner?: (number | null) | User;
+  status?: ('processing' | 'indexed' | 'failed') | null;
+  pages?: number | null;
+  chunks?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "conversations".
+ */
+export interface Conversation {
+  id: number;
+  title: string;
+  owner?: (number | null) | User;
+  document?: (number | null) | PdfDocument;
+  messages?:
+    | {
+        role: 'user' | 'assistant';
+        content: string;
+        /**
+         * Cited page numbers
+         */
+        pages?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        /**
+         * Passages behind the citations: page, score and text
+         */
+        sources?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        provider?: string | null;
+        isFallback?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
-  id: string;
+  id: number;
   /**
    * You will need to rebuild the website when changing this field.
    */
@@ -788,11 +1258,11 @@ export interface Redirect {
     reference?:
       | ({
           relationTo: 'pages';
-          value: string | Page;
+          value: number | Page;
         } | null)
       | ({
           relationTo: 'posts';
-          value: string | Post;
+          value: number | Post;
         } | null);
     url?: string | null;
   };
@@ -804,8 +1274,8 @@ export interface Redirect {
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
-  id: string;
-  form: string | Form;
+  id: number;
+  form: number | Form;
   submissionData?:
     | {
         field: string;
@@ -823,18 +1293,18 @@ export interface FormSubmission {
  * via the `definition` "search".
  */
 export interface Search {
-  id: string;
+  id: number;
   title?: string | null;
   priority?: number | null;
   doc: {
     relationTo: 'posts';
-    value: string | Post;
+    value: number | Post;
   };
   slug?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
-    image?: (string | null) | Media;
+    image?: (number | null) | Media;
   };
   categories?:
     | {
@@ -852,7 +1322,7 @@ export interface Search {
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -869,7 +1339,7 @@ export interface PayloadKv {
  * via the `definition` "payload-jobs".
  */
 export interface PayloadJob {
-  id: string;
+  id: number;
   /**
    * Input data provided to the job
    */
@@ -961,52 +1431,60 @@ export interface PayloadJob {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'pages';
-        value: string | Page;
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'posts';
-        value: string | Post;
+        value: number | Post;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
       } | null)
     | ({
         relationTo: 'categories';
-        value: string | Category;
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'pdf-documents';
+        value: number | PdfDocument;
+      } | null)
+    | ({
+        relationTo: 'conversations';
+        value: number | Conversation;
       } | null)
     | ({
         relationTo: 'redirects';
-        value: string | Redirect;
+        value: number | Redirect;
       } | null)
     | ({
         relationTo: 'forms';
-        value: string | Form;
+        value: number | Form;
       } | null)
     | ({
         relationTo: 'form-submissions';
-        value: string | FormSubmission;
+        value: number | FormSubmission;
       } | null)
     | ({
         relationTo: 'search';
-        value: string | Search;
+        value: number | Search;
       } | null)
     | ({
         relationTo: 'payload-folders';
-        value: string | FolderInterface;
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -1016,10 +1494,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -1039,7 +1517,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -1076,6 +1554,17 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        ragHero?: T | RagHeroBlockSelect<T>;
+        metricsBar?: T | MetricsBarBlockSelect<T>;
+        teamSection?: T | TeamSectionBlockSelect<T>;
+        problemSolution?: T | ProblemSolutionBlockSelect<T>;
+        pipelinePhases?: T | PipelinePhasesBlockSelect<T>;
+        techStack?: T | TechStackBlockSelect<T>;
+        pageHeader?: T | PageHeaderBlockSelect<T>;
+        docSection?: T | DocSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        figure?: T | FigureBlockSelect<T>;
+        ctaBanner?: T | CtaBannerBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -1095,6 +1584,308 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RagHeroBlock_select".
+ */
+export interface RagHeroBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  badge?: T;
+  titleBefore?: T;
+  titleHighlight?: T;
+  titleAfter?: T;
+  description?: T;
+  primaryCta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  secondaryCta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  preview?:
+    | T
+    | {
+        show?: T;
+        fileLabel?: T;
+        statusLabel?: T;
+        question?: T;
+        answer?: T;
+        sources?:
+          | T
+          | {
+              label?: T;
+              color?: T;
+              id?: T;
+            };
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MetricsBarBlock_select".
+ */
+export interface MetricsBarBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        color?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamSectionBlock_select".
+ */
+export interface TeamSectionBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  subheading?: T;
+  members?:
+    | T
+    | {
+        initials?: T;
+        name?: T;
+        badge?: T;
+        variant?: T;
+        details?:
+          | T
+          | {
+              label?: T;
+              value?: T;
+              fullWidth?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProblemSolutionBlock_select".
+ */
+export interface ProblemSolutionBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  eyebrow?: T;
+  heading?: T;
+  problem?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        bullets?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  solution?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        bullets?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PipelinePhasesBlock_select".
+ */
+export interface PipelinePhasesBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  eyebrow?: T;
+  heading?: T;
+  description?: T;
+  phases?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        tag?: T;
+        color?: T;
+        steps?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TechStackBlock_select".
+ */
+export interface TechStackBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  eyebrow?: T;
+  heading?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  providers?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        items?:
+          | T
+          | {
+              name?: T;
+              badge?: T;
+              variant?: T;
+              description?: T;
+              tradeoff?: T;
+              id?: T;
+            };
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeaderBlock_select".
+ */
+export interface PageHeaderBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  badge?: T;
+  eyebrow?: T;
+  title?: T;
+  description?: T;
+  facts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  links?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocSectionBlock_select".
+ */
+export interface DocSectionBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  background?: T;
+  number?: T;
+  eyebrow?: T;
+  heading?: T;
+  body?: T;
+  columns?: T;
+  cards?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        body?: T;
+        tone?: T;
+        id?: T;
+      };
+  footnote?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DataTableBlock_select".
+ */
+export interface DataTableBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  background?: T;
+  caption?: T;
+  intro?: T;
+  columns?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  rows?:
+    | T
+    | {
+        cells?:
+          | T
+          | {
+              value?: T;
+              id?: T;
+            };
+        highlight?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FigureBlock_select".
+ */
+export interface FigureBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  background?: T;
+  diagram?: T;
+  image?: T;
+  caption?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerBlock_select".
+ */
+export interface CtaBannerBlockSelect<T extends boolean = true> {
+  anchor?: T;
+  heading?: T;
+  description?: T;
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1331,6 +2122,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1348,6 +2140,49 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pdf-documents_select".
+ */
+export interface PdfDocumentsSelect<T extends boolean = true> {
+  owner?: T;
+  status?: T;
+  pages?: T;
+  chunks?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "conversations_select".
+ */
+export interface ConversationsSelect<T extends boolean = true> {
+  title?: T;
+  owner?: T;
+  document?: T;
+  messages?:
+    | T
+    | {
+        role?: T;
+        content?: T;
+        pages?: T;
+        sources?: T;
+        provider?: T;
+        isFallback?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1629,7 +2464,11 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * via the `definition` "header".
  */
 export interface Header {
-  id: string;
+  id: number;
+  /**
+   * Small text shown under the website name
+   */
+  subtitle?: string | null;
   navItems?:
     | {
         link: {
@@ -1638,11 +2477,11 @@ export interface Header {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -1650,6 +2489,9 @@ export interface Header {
         id?: string | null;
       }[]
     | null;
+  loginLabel?: string | null;
+  registerLabel?: string | null;
+  chatLabel?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1658,7 +2500,11 @@ export interface Header {
  * via the `definition` "footer".
  */
 export interface Footer {
-  id: string;
+  id: number;
+  description?: string | null;
+  address?: string | null;
+  credits?: string | null;
+  supervisor?: string | null;
   navItems?:
     | {
         link: {
@@ -1667,11 +2513,11 @@ export interface Footer {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -1684,9 +2530,112 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website-settings".
+ */
+export interface WebsiteSetting {
+  id: number;
+  websiteName: string;
+  /**
+   * Default browser tab / SEO title
+   */
+  title?: string | null;
+  /**
+   * Leave empty to use the built-in document icon
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Public website URL, e.g. https://example.com (no trailing slash)
+   */
+  url?: string | null;
+  /**
+   * PNG / SVG / ICO. Leave empty to use /favicon.ico
+   */
+  favicon?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Connect the AI services used by the PDF chat. API keys are stored encrypted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings".
+ */
+export interface AiSetting {
+  id: number;
+  llm?: {
+    provider?: ('gemini' | 'openai' | 'huggingface' | 'openrouter' | 'ollama' | 'custom') | null;
+    model?: string | null;
+    /**
+     * Address of the OpenAI-compatible API. Leave empty for a local Ollama (http://localhost:11434/v1).
+     */
+    baseUrl?: string | null;
+    apiKey?: string | null;
+  };
+  embedding?: {
+    provider?: ('gemini' | 'openai' | 'huggingface' | 'openrouter' | 'ollama' | 'custom') | null;
+    model?: string | null;
+    /**
+     * Address of the OpenAI-compatible API. Leave empty for a local Ollama (http://localhost:11434/v1).
+     */
+    baseUrl?: string | null;
+    apiKey?: string | null;
+    /**
+     * Vector size. Leave empty for the model default. pgvector HNSW indexes support up to 2000. After changing the model or size, all PDFs must be embedded again.
+     */
+    dimensions?: number | null;
+  };
+  ocr?: {
+    /**
+     * Only needed for scanned PDFs. Not required for the MVP.
+     */
+    enabled?: boolean | null;
+    provider?: ('gemini' | 'openai' | 'huggingface' | 'openrouter' | 'mistral' | 'ollama' | 'custom') | null;
+    model?: string | null;
+    /**
+     * Address of the OpenAI-compatible API. Leave empty for a local Ollama (http://localhost:11434/v1).
+     */
+    baseUrl?: string | null;
+    apiKey?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  subtitle?: T;
+  navItems?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  loginLabel?: T;
+  registerLabel?: T;
+  chatLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  description?: T;
+  address?: T;
+  credits?: T;
+  supervisor?: T;
   navItems?:
     | T
     | {
@@ -1707,22 +2656,48 @@ export interface HeaderSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
+ * via the `definition` "website-settings_select".
  */
-export interface FooterSelect<T extends boolean = true> {
-  navItems?:
+export interface WebsiteSettingsSelect<T extends boolean = true> {
+  websiteName?: T;
+  title?: T;
+  logo?: T;
+  url?: T;
+  favicon?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings_select".
+ */
+export interface AiSettingsSelect<T extends boolean = true> {
+  llm?:
     | T
     | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
+        provider?: T;
+        model?: T;
+        baseUrl?: T;
+        apiKey?: T;
+      };
+  embedding?:
+    | T
+    | {
+        provider?: T;
+        model?: T;
+        baseUrl?: T;
+        apiKey?: T;
+        dimensions?: T;
+      };
+  ocr?:
+    | T
+    | {
+        enabled?: T;
+        provider?: T;
+        model?: T;
+        baseUrl?: T;
+        apiKey?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1749,16 +2724,16 @@ export interface TaskSchedulePublish {
     doc?:
       | ({
           relationTo: 'pages';
-          value: string | Page;
+          value: number | Page;
         } | null)
       | ({
           relationTo: 'posts';
-          value: string | Post;
+          value: number | Post;
         } | null);
     global?: string | null;
     user?: {
       relationTo: 'users';
-      value: string | User;
+      value: number | User;
     } | null;
   };
   output?: unknown;

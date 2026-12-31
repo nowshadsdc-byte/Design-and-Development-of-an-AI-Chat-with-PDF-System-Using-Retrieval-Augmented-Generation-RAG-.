@@ -1,4 +1,4 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
@@ -9,9 +9,14 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
+import { PdfDocuments } from './collections/PdfDocuments'
+import { Conversations } from './collections/Conversations'
+import { WebsiteSettings } from './globals/WebsiteSettings'
+import { AISettings } from './globals/AISettings'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
+import { addPdfChunks } from './rag/schema'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 
@@ -57,14 +62,17 @@ export default buildConfig({
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
+  db: postgresAdapter({
+    // pgvector: needed for storing PDF chunk embeddings
+    extensions: ['vector'],
+    afterSchemaInit: [addPdfChunks],
+    pool: {
+      connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [Pages, Posts, Media, Categories, Users, PdfDocuments, Conversations],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, WebsiteSettings, AISettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

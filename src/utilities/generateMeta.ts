@@ -4,6 +4,7 @@ import type { Media, Page, Post, Config } from '../payload-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
+import { getWebsiteSettings } from './getWebsiteSettings'
 
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
@@ -26,9 +27,16 @@ export const generateMeta = async (args: {
 
   const ogImage = getImageURL(doc?.meta?.image)
 
+  const settings = await getWebsiteSettings()
+  const isHome = doc?.slug === 'home'
+  // Title from the page's SEO tab, suffixed with the Website Settings name
   const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | Payload Website Template'
-    : 'Payload Website Template'
+    ? isHome || doc.meta.title.includes(settings.websiteName)
+      ? doc.meta.title
+      : `${doc.meta.title} | ${settings.websiteName}`
+    : doc?.title && !isHome
+      ? `${doc.title} | ${settings.websiteName}`
+      : settings.title
 
   return {
     description: doc?.meta?.description,
@@ -41,9 +49,10 @@ export const generateMeta = async (args: {
             },
           ]
         : undefined,
+      siteName: settings.websiteName,
       title,
       url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
     }),
-    title,
+    title: { absolute: title },
   }
 }

@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
 
     return webpackConfig
   },
+  // Native module, used to render scanned PDF pages for OCR
+  serverExternalPackages: ['@napi-rs/canvas'],
   reactStrictMode: true,
   redirects,
   turbopack: {

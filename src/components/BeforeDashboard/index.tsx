@@ -10,58 +10,33 @@ const BeforeDashboard: React.FC = () => {
   return (
     <div className={baseClass}>
       <Banner className={`${baseClass}__banner`} type="success">
-        <h4>Welcome to your dashboard!</h4>
+        <h4>RAG PDF Intelligence — content dashboard</h4>
       </Banner>
-      Here&apos;s what to do next:
+      Here&apos;s how this site is managed:
       <ul className={`${baseClass}__instructions`}>
         <li>
           <SeedButton />
-          {' with a few pages, posts, and projects to jump-start your new site, then '}
+          {' to (re)create the Home and About pages, Header, Footer and Website Settings. Users, PDFs and conversations are not touched. Then '}
           <a href="/" target="_blank">
             visit your website
           </a>
-          {' to see the results.'}
+          .
         </li>
         <li>
-          {'Modify your '}
-          <a
-            href="https://payloadcms.com/docs/configuration/collections"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            collections
-          </a>
-          {' and add more '}
-          <a
-            href="https://payloadcms.com/docs/fields/overview"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            fields
-          </a>
-          {' as needed. If you are new to Payload, we also recommend you check out the '}
-          <a
-            href="https://payloadcms.com/docs/getting-started/what-is-payload"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Getting Started
-          </a>
-          {' docs.'}
+          <strong>Pages</strong> — edit the Home and About sections (blocks). <strong>Header / Footer</strong> — navigation
+          and footer text. <strong>Website Settings</strong> — name, title, logo, URL and favicon.
         </li>
         <li>
-          Commit and push your changes to the repository to trigger a redeployment of your project.
+          <strong>AI API Settings</strong> — connect the LLM, embedding and (optional) OCR models used by the PDF chat.
+        </li>
+        <li>
+          <strong>Users</strong> — accounts registered on /register get the &quot;user&quot; role and can only use the chat
+          workspace. Only &quot;admin&quot; users can open this panel.
+        </li>
+        <li>
+          <strong>Chat Workspace</strong> — every user&apos;s uploaded PDF documents and conversations.
         </li>
       </ul>
-      {'Pro Tip: This block is a '}
-      <a
-        href="https://payloadcms.com/docs/custom-components/overview"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        custom component
-      </a>
-      , you can remove it at any time by updating your <strong>payload.config</strong>.
     </div>
   )
 }
